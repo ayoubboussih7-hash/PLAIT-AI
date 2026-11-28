@@ -10,14 +10,25 @@ export async function respons(inputvalue, text) {
             messages: [{
                 role: "user",
                 content: text
-            }]
+            }],
+            max_completion_tokens: 16384,
+            reasoning_effort: "low",
+            response_format: {
+                type: "json_object"
+            }
         })
     })
 
     if (!res.ok) {
         throw new Error(`Error API : ${res.status}`)
     }
+    if (data.choices[0].finish_reason === "length") {
+        throw new Error("AI response exceeded the token limit")
+    }
 
+    if (!data.choices[0].message.content?.trim()) {
+        throw new Error("AI returned an empty response")
+    }
     const data = await res.json()
 
     return data.choices[0].message.content

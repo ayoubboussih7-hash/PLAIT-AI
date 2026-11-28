@@ -22,6 +22,7 @@ export async function respons(inputvalue, text) {
     if (!res.ok) {
         throw new Error(`Error API : ${res.status}`)
     }
+     const data = await res.json()
     if (data.choices[0].finish_reason === "length") {
         throw new Error("AI response exceeded the token limit")
     }
@@ -29,7 +30,6 @@ export async function respons(inputvalue, text) {
     if (!data.choices[0].message.content?.trim()) {
         throw new Error("AI returned an empty response")
     }
-    const data = await res.json()
 
     return data.choices[0].message.content
 }
